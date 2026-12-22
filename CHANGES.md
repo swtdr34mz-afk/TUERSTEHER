@@ -1,3 +1,8 @@
 # Changes
 
 ## Unreleased
+- The first version of TUERSTEHER, a gate with a rhythm [major]
+- Sixteen steps in time with the song open the door; the bouncer lets in only what is loud enough
+- Click the steps or paint over them, SWING and RATE from 1/4 to 1/32
+- FLOOR: what is still heard through the closed door
+- PRO shows every control; three SIGNATURE sounds to learn from
