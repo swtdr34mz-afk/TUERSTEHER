@@ -28,13 +28,13 @@ const Spec &fxSpec()
 namespace
 {
 struct Door : Engine {
-    double sr = 48000; float g = 0, env = 0; Smooth sMix, sFl; int last = -1; bool guest = false;
+    double sr = 48000; float g = 0, g1 = 0, env = 0; Smooth sMix, sFl; int last = -1; bool guest = false;
     void prepare(double r, int) override { sr = r; sMix.prepare(sr); sFl.prepare(sr); reset(); }
-    void reset() override { g = env = 0; sMix.first = sFl.first = true; last = -1; guest = false; }
+    void reset() override { g = g1 = env = 0; sMix.first = sFl.first = true; last = -1; guest = false; }
     void process(float *L, float *R, int n, const float *p, const Host &h) override
     {
-        static const double len[] = {1, 0.5, 0.25, 0.125}; const double q = len[(int)(p[RATE] + 0.5f)], per = h.bpm / (60 * sr), sw = 0.5 * p[SWING];
-        const float kA = coef(p[ATTACK] * 0.45f, sr), kR = coef(p[RELEASE] * 0.45f, sr), kE = coef(30, sr); float gm = 0, in = 0; int step = 0;
+        static const double len[] = {1, 0.5, 0.25, 0.125}; const double q = len[(int)(p[RATE] + 0.5f)], per = h.beats(sr), sw = 0.5 * p[SWING];
+        const float kA = coef(std::max(1.1f, p[ATTACK] * 0.32f), sr), kR = coef(std::max(1.6f, p[RELEASE] * 0.32f), sr), kE = coef(30, sr); float gm = 0, in = 0; int step = 0;
         for (int i = 0; i < n; i++) {
             /* pairs of steps: the first one longer with SWING */
             const double t = (h.ppq + i * per) / (2 * q), pair = std::floor(t), f = 2 * (t - pair); const bool second = f >= 1 + sw; const double pos = second ? (f - 1 - sw) / (1 - sw) : f / (1 + sw);
@@ -43,7 +43,7 @@ struct Door : Engine {
             /* (three dB between coming in and being thrown out: no chatter) */
             const float thr = p[THRESHOLD] <= -79.9f ? 0 : db2lin(p[THRESHOLD]); guest = guest ? env >= thr * 0.7f : env >= thr;
             const bool open = p[S1 + step] > 0.5f && pos < 0.08 + 0.92 * p[HOLD] && guest;
-            const float want = open ? 1.0f : 0.0f; g = want + (open ? kA : kR) * (g - want); gm = std::max(gm, g);
+            const float want = open ? 1.0f : 0.0f; { const float ks = open ? kA : kR; g1 = want + ks * (g1 - want); g = g1 + ks * (g - g1); } /* (two soft steps: the door never slams) */ gm = std::max(gm, g);
             const float fl = sFl(p[FLOOR] <= -79.9f ? 0 : db2lin(p[FLOOR])), y = fl + (1 - fl) * g, w = sMix(p[MIX]), k = 1 + w * (y - 1); L[i] *= k; R[i] *= k;
         }
         m[0] = gm; m[1] = in; m[2] = guest; m[127] = (float)(step + 1);
