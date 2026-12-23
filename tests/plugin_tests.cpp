@@ -8,4 +8,5 @@ void pluginTests()
     std::printf("  clicks: %.4f\n", clicks(o.L)); CHECK(clicks(o.L) < 0.02, "clicks");
     v[THRESHOLD] = -20; auto q = run(v, sine(48000, 2, 440, -30), 48000); CHECK(rms(q.L, 48000) < -90, "lets somebody in who is not on the list");
     v = values(); v[SWING] = 1; for (int i = 0; i < 16; i++) v[(size_t)(S1 + i)] = (float)(i % 2 == 0); v[HOLD] = 1; o = run(v, sine(48000, 2, 440, -6), 48000); CHECK(rms(o.L, 48000 + 6500, 48000 + 8500) > -12, "SWING does not lengthen the first of two steps");
+    for (int pr = 0; pr < 4; pr++) restCheck(values(pr), fxSpec().presets[(size_t)pr].name);
 }
