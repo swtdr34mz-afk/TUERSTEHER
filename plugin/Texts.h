@@ -22,7 +22,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', u8"STEP 2", u8"Press play and click the steps." },
     { 'R', u8"STEP 3", u8"RELEASE longer for softer, shorter for harder chops." },
     { 'H', u8"Good to know", u8"" },
-    { 'P', u8"It follows the song position, so the pattern always starts with the bar. Stopped, it runs on at the song tempo.", u8"" },
+    { 'P', u8"It follows the song position, so the pattern always starts with the bar. Stopped, you can still play through it live: the pattern begins with your first sound and rests after a bar of silence.", u8"" },
     { 'H', u8"Good to know", u8"" },
     { 'P', u8"Right-click a knob for MIDI Learn. Double-click: back to the default. Cmd/Ctrl-click: type a value. Shift while turning: fine.", u8"" },
     { 0, nullptr, nullptr },
